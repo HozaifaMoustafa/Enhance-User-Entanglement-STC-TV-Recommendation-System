@@ -1,0 +1,102 @@
+{
+  "_about": "Numbers copied by hand from the saved outputs of the original 2024 internship notebooks in archive/2024-internship/. The raw STC data files are not available any more, so these outputs are the only record. Each block names the notebook and cell it came from. Nothing here was re-computed or estimated.",
+
+  "t1_viewing_sessions": {
+    "_source": "STC_T1.ipynb cells 8, 10, 11, 24, 26, 32, 35, 37",
+    "rows_loaded": 1048575,
+    "max_source_row_id": 1247852,
+    "columns": ["Column1", "date_", "user_id_maped", "program_name", "duration_seconds", "program_class", "season", "episode", "program_desc", "program_genre", "series_title", "hd", "original_name"],
+    "date_excel_serial_min": 42808,
+    "date_excel_serial_max": 43220,
+    "max_user_id": 34280,
+    "unique_program_names": 8270,
+    "unique_original_names": 1795,
+    "unique_genres": 16,
+    "program_desc_missing": 14038,
+    "duration_seconds": {"min": 2, "p25": 52, "median": 119, "p75": 1328, "mean": 1230.957, "max": 1461329},
+    "by_class": [
+      {"program_class": "MOVIE", "users": 11355, "sessions": 488401, "hours": 103444.15},
+      {"program_class": "SERIES/EPISODES", "users": 3901, "sessions": 560174, "hours": 255097.79}
+    ],
+    "by_hd_all": [
+      {"hd": 0, "users": 6728, "sessions": 643539, "hours": 268364.37},
+      {"hd": 1, "users": 11000, "sessions": 405036, "hours": 90177.56}
+    ],
+    "by_hd_movies": [
+      {"hd": 0, "users": 6093, "sessions": 156655, "hours": 38587.78},
+      {"hd": 1, "users": 10880, "sessions": 331746, "hours": 64856.37}
+    ],
+    "by_hd_series": [
+      {"hd": 0, "users": 3282, "sessions": 486884, "hours": 229776.59},
+      {"hd": 1, "users": 2625, "sessions": 73290, "hours": 25321.19}
+    ],
+    "top10_by_hours_as_recorded": [
+      {"title": "The Boss Baby", "users": 3348, "sessions": 23625, "hours": 2889.03},
+      {"title": "The Expendables", "users": 853, "sessions": 2119, "hours": 1961.16},
+      {"title": "Moana", "users": 2112, "sessions": 7521, "hours": 1540.54},
+      {"title": "Trolls", "users": 2584, "sessions": 13609, "hours": 1512.58},
+      {"title": "Bean", "users": 949, "sessions": 3617, "hours": 1423.96},
+      {"title": "The murfs", "users": 726, "sessions": 2438, "hours": 1190.36},
+      {"title": "The Amazing pider-Man", "users": 650, "sessions": 1679, "hours": 1157.01},
+      {"title": "Cloudy With a Chance of Meatballs", "users": 683, "sessions": 2076, "hours": 948.67},
+      {"title": "Hotel Transylvania", "users": 375, "sessions": 1387, "hours": 905.44},
+      {"title": "The Amazing pider-Man ", "users": 443, "sessions": 1087, "hours": 782.47}
+    ]
+  },
+
+  "t2_daily_watch_time": {
+    "_source": "STC_T2_Hozaifa.ipynb cells 12, 18",
+    "rows": 86,
+    "date_min": "2018-01-01",
+    "date_max": "2018-04-30",
+    "calendar_days_in_range": 120,
+    "hours_per_day": {"mean": 780.817926, "std": 122.992002, "min": 562.124722, "p25": 707.709653, "median": 763.181389, "p75": 840.985278, "max": 1123.551944},
+    "first_five_days": [
+      {"date": "2018-01-01", "hours": 1123.551944},
+      {"date": "2018-01-02", "hours": 1000.129722},
+      {"date": "2018-01-03", "hours": 881.924444},
+      {"date": "2018-01-04", "hours": 782.669444},
+      {"date": "2018-01-05", "hours": 1051.939444}
+    ],
+    "total_hours": 67150.341667,
+    "monthly_total_hours": {"2018-01": 19931.016111, "2018-02": 16469.2925, "2018-03": 16602.283333, "2018-04": 14147.749722}
+  },
+
+  "t3_ratings": {
+    "_source": "STC_T3.ipynb cells 7, 8, 13, 14, 15, 21, 22, 29, 30, 34, 35, 40, 41, 44, 46, 48, 57, 58",
+    "rows": 1048575,
+    "rating_scale": [1, 4],
+    "rating_mean": 2.497283,
+    "rating_median": 2,
+    "date_min": "2017-03-14",
+    "date_max": "2018-04-30",
+    "unique_program_names": 8013,
+    "genres": ["Drama", "Animation", "Biography", "Action", "Comedy", "Horror", "NOT_DEFINED_IN_UMS", "Thriller", "Documentary", "Crime", "Family", "Romance", "Sci-Fi", "Adventure", "SERIES_NOT_ADDED_UNDER_ANY_GENRE", "Wrestling"],
+    "rows_flagged_series_by_Ep_substring": 88585,
+    "rows_flagged_movie_by_Ep_substring": 959990,
+    "series_names_found": 125,
+    "movie_names_found": 6285,
+    "most_rated_titles": [
+      {"title": "The Boss Baby", "ratings": 24047},
+      {"title": "Pingu", "ratings": 17063},
+      {"title": "Trolls", "ratings": 13793},
+      {"title": "The Adventures of Petey and Friends", "ratings": 9612},
+      {"title": "Moana", "ratings": 8081}
+    ],
+    "weighted_rating_inputs": {"C_movies": 2.743, "C_series": 2.799, "m_movies_p90_count": 297.6, "m_series_p90_count": 1830.4, "qualified_movies": 629, "qualified_series": 13},
+    "top_movies_as_recorded": [
+      {"title": "PAW Patrol  Pups ave A chool Day", "mean": 3.61063, "count": 809, "score": 3.377369},
+      {"title": "PAW Patrol  Pups And The Beanstalk", "mean": 3.6, "count": 810, "score": 3.369805},
+      {"title": "PAW Patrol  Pups ave The Easter Egg Hunt", "mean": 3.591687, "count": 818, "score": 3.36536},
+      {"title": "PAW Patrol  Pups Go All Monkey / Pups ave A Hoot", "mean": 3.595449, "count": 791, "score": 3.36248},
+      {"title": "PAW Patrol  Pups And The Lighthouse Boogie", "mean": 3.596129, "count": 775, "score": 3.359497}
+    ],
+    "top_series_as_recorded": [
+      {"title": "Sadeeqat Al Omor", "mean": 3.205067, "count": 4579, "score": 3.089066},
+      {"title": "Hal Manayer", "mean": 3.166164, "count": 2654, "score": 3.016248},
+      {"title": "Ezai E-Sehha", "mean": 3.181818, "count": 1870, "score": 2.992396},
+      {"title": "Laqet Rohey", "mean": 3.062472, "count": 2209, "score": 2.943027},
+      {"title": "Nan and Lili", "mean": 2.928146, "count": 5038, "score": 2.893696}
+    ]
+  }
+}
