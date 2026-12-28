@@ -1,5 +1,5 @@
 {
-  "_about": "Numbers copied by hand from the saved outputs of the original 2024 internship notebooks in archive/2024-internship/. Checked against the original extracts in December 2026: they match. Each block names the notebook and cell it came from. Nothing here was re-computed or estimated.",
+  "_about": "Numbers copied by hand from the saved outputs of the original 2024 notebooks in archive/2024-notebooks/. Checked against the original extracts in December 2026: they match. Each block names the notebook and cell it came from. Nothing here was re-computed or estimated.",
 
   "t1_viewing_sessions": {
     "_source": "STC_T1.ipynb cells 8, 10, 11, 24, 26, 32, 35, 37",

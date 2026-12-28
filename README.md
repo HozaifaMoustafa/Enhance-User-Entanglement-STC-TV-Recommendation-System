@@ -1,8 +1,8 @@
 # STC TV: what viewers actually watch, and what to recommend next
 
-A data-analytics case study from my internship at **STC** (Saudi Telecom Company), on its STC TV streaming service. The brief: understand viewing behaviour, forecast watch time, and recommend titles that keep viewers engaged.
+A data-analytics case study from a virtual work experience with **STC** (Saudi Telecom Company), run through Misk Skills, on its STC TV streaming service. The brief: understand viewing behaviour, forecast watch time, and recommend titles that keep viewers engaged.
 
-The 2024 internship notebooks are kept unchanged in [`archive/2024-internship/`](archive/2024-internship/). In 2026 I rebuilt the project. I audited the original work and fixed what was wrong, then replaced the notebooks with a tested Python package: proper forecasting baselines and a recommender that is actually evaluated.
+The 2024 notebooks are kept in [`archive/2024-notebooks/`](archive/2024-notebooks/). Their code is unchanged; outputs that printed rows of the confidential data have been removed. In 2026 I rebuilt the project. I audited the original work and fixed what was wrong, then replaced the notebooks with a tested Python package: proper forecasting baselines and a recommender that is actually evaluated.
 
 **[Open the interactive dashboard](https://hozaifamoustafa.vercel.app/work/stc-tv/dashboard)**: filter 14 months of viewing by type, month and genre.
 
@@ -140,6 +140,6 @@ This writes every table, `real_extract.json` and `dashboard.json` to `results/la
 
 ## Credits
 
-The 2024 project was a team effort during the STC internship. The descriptive analysis and the forecasting notebook were mine, and I contributed to the recommendation system. The 2026 audit, rebuild and rerun are mine.
+The 2024 project was a team effort during the STC virtual work experience. The descriptive analysis and the forecasting notebook were mine, and I contributed to the recommendation system. The 2026 audit, rebuild and rerun are mine.
 
 Tools: Python, pandas, NumPy, SciPy, scikit-learn, statsmodels, Matplotlib, pytest, GitHub Actions.

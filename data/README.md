@@ -1,6 +1,6 @@
 # Data
 
-The three STC TV extracts are **not in this repository**. They are company data from the internship, so they stay out of git. Only aggregates are published (`results/real_extract.json`).
+The three STC TV extracts are **not in this repository**. They are company data from the programme, so they stay out of git. Only aggregates are published (`results/real_extract.json`).
 
 To re-run the full analysis, put them in `data/raw/` (ignored by git) and run:
 

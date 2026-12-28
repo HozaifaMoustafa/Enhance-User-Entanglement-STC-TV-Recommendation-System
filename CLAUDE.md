@@ -1,6 +1,6 @@
 # STC TV case study
 
-Read `README.md` first. This repo is a portfolio case study rebuilt in 2026 from Hozaifa's 2024 STC internship notebooks (kept unchanged in `archive/2024-internship/`).
+Read `README.md` first. This repo is a portfolio case study rebuilt in 2026 from Hozaifa's 2024 notebooks from a virtual work experience with STC and Misk Skills (kept in `archive/2024-notebooks/`, code unchanged, outputs with raw rows removed). Don't call it an internship.
 
 ## Rules
 - The raw STC extracts are company data: never commit them or any viewer-level row, never invent numbers. Hozaifa keeps them in a separate private place; ask for access. Reported figures come only from `results/real_extract.json` (aggregates of a real run, built by `report.py`) or `results/recorded_2024.json` (the saved 2024 notebook outputs).
