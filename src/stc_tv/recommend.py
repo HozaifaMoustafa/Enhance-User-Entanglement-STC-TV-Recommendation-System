@@ -1,10 +1,13 @@
 """Recommendations from viewing behaviour, evaluated on a time split.
 
 The 2024 notebook recommended by genre alone, which returns every title in the same genre
-in alphabetical order. Here, two models are compared on the same held-out future weeks:
+in alphabetical order. Here, five models are compared on the same held-out future weeks:
 
-* popularity: the most-watched titles in the training period (the baseline to beat)
-* item-item collaborative filtering: titles watched by the same people, weighted by hours
+* genre: the 2024 idea, titles from the genres a viewer watches most
+* popularity: the titles with most viewers in the whole training period
+* popularity_recent: the same, counting only the last 4 weeks (the baseline to beat)
+* item_knn: titles watched by the same people, weighted by hours (collaborative filtering)
+* blend: recent popularity and item_knn together, equal weights
 
 Implicit feedback: a user "likes" a title in proportion to log(1 + minutes watched).
 """
@@ -26,6 +29,8 @@ class Interactions:
     matrix: sparse.csr_matrix  # users x titles
     users: pd.Index
     titles: pd.Index
+    recent: np.ndarray | None = None  # viewers per title in the last 4 weeks
+    genre: np.ndarray | None = None  # genre code per title
 
 
 def build_interactions(sessions: pd.DataFrame, users: pd.Index | None = None,
@@ -39,7 +44,11 @@ def build_interactions(sessions: pd.DataFrame, users: pd.Index | None = None,
     cols = titles.get_indexer(agg["title"])
     weights = np.log1p(agg["duration_seconds"].to_numpy() / 60)
     m = sparse.csr_matrix((weights, (rows, cols)), shape=(len(users), len(titles)))
-    return Interactions(m, users, titles)
+    late = frame[frame["date"] > frame["date"].max() - pd.Timedelta(weeks=4)]
+    recent = late.groupby("title", observed=True)["user_id"].nunique().reindex(titles, fill_value=0)
+    first_genre = frame.drop_duplicates("title").set_index("title")["genre"].reindex(titles)
+    genre = pd.factorize(first_genre.astype("string").fillna("?"))[0]
+    return Interactions(m, users, titles, recent.to_numpy(float), genre)
 
 
 class Popularity:
@@ -50,6 +59,27 @@ class Popularity:
 
     def score(self, user_rows: np.ndarray) -> np.ndarray:
         return np.tile(self.scores, (len(user_rows), 1))
+
+
+class RecentPopularity(Popularity):
+    def fit(self, inter: Interactions) -> "RecentPopularity":
+        self.scores, self.inter = inter.recent, inter
+        return self
+
+
+class Genre:
+    """The 2024 recommender's idea: every title in a genre ties, so order is alphabetical."""
+
+    def fit(self, inter: Interactions) -> "Genre":
+        n = len(inter.titles)
+        self.onehot = sparse.csr_matrix((np.ones(n), (np.arange(n), inter.genre)))
+        self.alphabetical = -np.arange(n) * 1e-9
+        self.inter = inter
+        return self
+
+    def score(self, user_rows: np.ndarray) -> np.ndarray:
+        taste = self.inter.matrix[user_rows] @ self.onehot
+        return np.asarray((taste @ self.onehot.T).todense()) + self.alphabetical
 
 
 class ItemKNN:
@@ -73,6 +103,26 @@ class ItemKNN:
 
     def score(self, user_rows: np.ndarray) -> np.ndarray:
         return np.asarray((self.inter.matrix[user_rows] @ self.sim.T).todense())
+
+
+class Blend:
+    """Trending plus personal: recent popularity and item-kNN, each scaled to 0-1 and added.
+    Equal weights, fixed in advance and not tuned on the test weeks."""
+
+    def fit(self, inter: Interactions) -> "Blend":
+        self.recent, self.knn = RecentPopularity().fit(inter), ItemKNN().fit(inter)
+        return self
+
+    def reuse(self, knn: ItemKNN) -> "Blend":
+        """Take an already fitted item-kNN instead of fitting the same one twice."""
+        self.recent, self.knn = RecentPopularity().fit(knn.inter), knn
+        return self
+
+    def score(self, user_rows: np.ndarray) -> np.ndarray:
+        def scaled(x: np.ndarray) -> np.ndarray:
+            return x / np.maximum(x.max(axis=1, keepdims=True), 1e-12)
+
+        return scaled(self.recent.score(user_rows)) + scaled(self.knn.score(user_rows))
 
 
 def _top_k_per_row(m: sparse.csr_matrix, k: int) -> sparse.csr_matrix:
@@ -125,10 +175,14 @@ def evaluate(sessions: pd.DataFrame, k: int = 10, test_weeks: int = 4,
     if len(eval_rows) == 0:
         raise ValueError("No user watched a new, known title in the test period.")
 
-    models = models or {"popularity": Popularity(), "item_knn": ItemKNN()}
+    models = models or {"genre": Genre(), "popularity": Popularity(), "popularity_recent": RecentPopularity(),
+                        "item_knn": ItemKNN(), "blend": Blend()}
     out = []
     for name, model in models.items():
-        model.fit(inter)
+        if isinstance(model, Blend) and isinstance(models.get("item_knn"), ItemKNN):
+            model.reuse(models["item_knn"])
+        else:
+            model.fit(inter)
         hits = precision = recall = 0.0
         recommended = set()
         for batch in np.array_split(eval_rows, max(1, len(eval_rows) // 2000)):
@@ -150,8 +204,31 @@ def evaluate(sessions: pd.DataFrame, k: int = 10, test_weeks: int = 4,
     return pd.DataFrame(out)
 
 
+def evaluate_windows(sessions: pd.DataFrame, windows: int = 3, k: int = 10, test_weeks: int = 4) -> pd.DataFrame:
+    """The same evaluation on several consecutive test periods, so one lucky month can't decide."""
+    end = sessions["date"].max()
+    out = []
+    for i in range(windows):
+        last = end - pd.Timedelta(weeks=test_weeks * i)
+        out.append(evaluate(sessions[sessions["date"] <= last], k=k, test_weeks=test_weeks).assign(test_end=last.date()))
+    return pd.concat(out, ignore_index=True)
+
+
+def rating_duration_ranges(sessions: pd.DataFrame, ratings: pd.DataFrame) -> pd.DataFrame | None:
+    """The T3 "ratings" next to the T1 session lengths, if both hold the same rows in the same order.
+    Ranges that never overlap mean the rating was computed from the length, not given by a viewer."""
+    same = len(sessions) == len(ratings) and all(
+        (sessions[c].to_numpy() == ratings[c].to_numpy()).all() for c in ("user_id", "date")
+    )
+    if not same:
+        return None
+    grouped = pd.Series(sessions["duration_seconds"].to_numpy()).groupby(ratings["rating"].to_numpy())
+    return grouped.agg(["min", "max", "size"]).rename_axis("rating").reset_index()
+
+
 def weighted_rating(ratings: pd.DataFrame, quantile: float = 0.9) -> pd.DataFrame:
-    """IMDb-style weighted rating, kept from the original notebook, at show level."""
+    """IMDb-style weighted rating, kept from the original notebook. In the real extract
+    the rating is the session length in quartiles, so this ranks titles by length, not by liking."""
     g = ratings.groupby("program_name", observed=True)["rating"].agg(["mean", "count"])
     c, m = g["mean"].mean(), g["count"].quantile(quantile)
     q = g[g["count"] >= m].copy()

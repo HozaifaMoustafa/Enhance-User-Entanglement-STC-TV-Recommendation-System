@@ -1,13 +1,15 @@
 """Read the three STC TV extracts into typed, validated DataFrames.
 
-The extracts were delivered as Excel binary workbooks (.xlsb). CSV and Parquet copies
-load the same way. Every loader returns the data plus a list of audit notes, so data
+The extracts were delivered as three .xlsb files, but two of them (T2, T3) are really .xlsx
+inside, so the format is read from the content, not the name. CSV and Parquet copies load
+the same way. Every loader returns the data plus a list of audit notes, so data
 problems are reported instead of silently fixed.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from io import BytesIO
 from pathlib import Path
 
 import pandas as pd
@@ -52,10 +54,9 @@ class Loaded:
 def read_table(path: str | Path) -> pd.DataFrame:
     path = Path(path)
     suffix = path.suffix.lower()
-    if suffix == ".xlsb":
-        return pd.read_excel(path, engine="pyxlsb")
-    if suffix in {".xlsx", ".xls"}:
-        return pd.read_excel(path)
+    if suffix in {".xlsb", ".xlsx", ".xls"}:
+        # A buffer has no file name, so calamine detects the format from the content.
+        return pd.read_excel(BytesIO(path.read_bytes()), engine="calamine")
     if suffix == ".csv":
         return pd.read_csv(path)
     if suffix == ".parquet":
@@ -89,15 +90,23 @@ def _truncation_notes(n_rows: int, row_ids: pd.Series | None) -> list[str]:
     notes = []
     if n_rows == EXCEL_MAX_DATA_ROWS:
         notes.append(
-            f"Row count is exactly {EXCEL_MAX_DATA_ROWS:,}, Excel's row limit: the export is probably truncated."
+            f"Row count is exactly {EXCEL_MAX_DATA_ROWS:,}, Excel's row limit: rows were left out to fit."
         )
     if row_ids is not None and len(row_ids):
-        max_id = int(pd.to_numeric(row_ids, errors="coerce").max())
+        ids = pd.to_numeric(row_ids, errors="coerce")
+        max_id = int(ids.max())
         if max_id > n_rows:
             share = 1 - n_rows / max_id
             notes.append(
                 f"Source row ids go up to {max_id:,} but {n_rows:,} rows loaded: about {share:.0%} of rows are missing."
             )
+            # Cut off at the end, or thinned out? Compare how much of each tenth of the ids survived.
+            kept = pd.cut(ids, 10).value_counts(sort=False) / (max_id / 10)
+            if kept.min() > 0.5:
+                notes.append(
+                    f"The gaps are spread through the whole file ({kept.min():.0%} to {kept.max():.0%} of each tenth "
+                    "is there): a thinned sample, not a cut-off end. Shares hold; totals are too low."
+                )
     return notes
 
 
@@ -157,6 +166,9 @@ def load_daily(path_or_df: str | Path | pd.DataFrame) -> Loaded:
         notes.append(
             f"{len(missing)} of {len(calendar)} calendar days are missing; monthly totals are not comparable."
         )
+        weekend = calendar[calendar.day_of_week >= 5]
+        if missing.equals(weekend):
+            notes.append("The missing days are exactly the Saturdays and Sundays: this is a weekday-only file.")
     return Loaded(df, notes)
 
 

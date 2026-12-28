@@ -18,6 +18,12 @@ SEASON = 7  # daily data: the natural cycle is the week
 Forecaster = Callable[[pd.Series, int], np.ndarray]
 
 
+def daily_from_sessions(sessions: pd.DataFrame) -> pd.DataFrame:
+    """Hours per day, weekends included. The T2 file is the same sum with weekends removed."""
+    hours = sessions.groupby("date")["duration_seconds"].sum() / 3600
+    return hours.rename("hours").reset_index()
+
+
 def to_calendar(daily: pd.DataFrame) -> pd.DataFrame:
     """Reindex to every calendar day. `observed` marks real values."""
     s = daily.set_index("date")["hours"].asfreq("D")

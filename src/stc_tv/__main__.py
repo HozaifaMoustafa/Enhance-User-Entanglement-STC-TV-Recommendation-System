@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import analysis, audit, clean, forecast, recommend
+from . import analysis, audit, clean, forecast, recommend, report
 from .load import load_daily, load_ratings, load_sessions
 
 
@@ -18,10 +18,12 @@ def run(args: argparse.Namespace) -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     notes: dict[str, list[str]] = {}
+    kept = {}
 
     if args.sessions:
         loaded = load_sessions(args.sessions)
         notes["sessions"] = loaded.notes
+        kept["sessions"] = loaded
         sessions = loaded.data
         (out / "cleaning.json").write_text(json.dumps(clean.cleaning_report(sessions), indent=2))
         watched = clean.split_sessions(sessions)["watched"]
@@ -30,11 +32,13 @@ def run(args: argparse.Namespace) -> None:
         _write(analysis.top_titles(watched, 20), out, "top_titles")
         _write(analysis.genre_table(watched), out, "genres")
         _write(analysis.monthly_activity(watched), out, "monthly")
-        _write(recommend.evaluate(watched, k=args.k, test_weeks=args.test_weeks), out, "recommender_eval")
+        if not (args.daily and args.ratings):  # the full report below evaluates it anyway
+            _write(recommend.evaluate_windows(watched, k=args.k, test_weeks=args.test_weeks), out, "recommender_eval")
 
     if args.daily:
         loaded = load_daily(args.daily)
         notes["daily"] = loaded.notes
+        kept["daily"] = loaded
         daily = loaded.data
         results = forecast.backtest(daily, horizon=args.horizon)
         _write(results, out, "forecast_folds")
@@ -45,7 +49,11 @@ def run(args: argparse.Namespace) -> None:
     if args.ratings:
         loaded = load_ratings(args.ratings)
         notes["ratings"] = loaded.notes
+        kept["ratings"] = loaded
         recommend.weighted_rating(loaded.data).head(50).reset_index().to_csv(out / "weighted_rating.csv", index=False)
+
+    if len(kept) == 3:
+        (out / "real_extract.json").write_text(json.dumps(report.build(**kept), indent=2, default=str))
 
     (out / "data_notes.json").write_text(json.dumps(notes, indent=2))
     for name, items in notes.items():

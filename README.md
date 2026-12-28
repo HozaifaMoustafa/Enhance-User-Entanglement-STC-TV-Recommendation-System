@@ -4,64 +4,98 @@ A data-analytics case study from my internship at **STC** (Saudi Telecom Company
 
 The 2024 internship notebooks are kept unchanged in [`archive/2024-internship/`](archive/2024-internship/). In 2026 I rebuilt the project. I audited the original work and fixed what was wrong, then replaced the notebooks with a tested Python package: proper forecasting baselines and a recommender that is actually evaluated.
 
-**The raw STC data is no longer available,** and as company data it would not be published anyway. Every number below comes from the saved outputs of the original notebooks, copied cell by cell into [`results/recorded_2024.json`](results/recorded_2024.json). Nothing is estimated. The code runs end to end on synthetic data in the test suite and is ready for the real extracts.
+**The STC extracts are company data and are not in this repository.** In December 2026 I found the original files again and ran the rebuilt code on them. Every number below comes from that run, saved as aggregates in [`results/real_extract.json`](results/real_extract.json), or from the 2024 notebook outputs in [`results/recorded_2024.json`](results/recorded_2024.json). The recorded 2024 numbers match the original files, so the notebooks were copied correctly. Several of my own 2026 conclusions did not survive, and they are corrected here.
 
 ---
 
 ## Findings
 
-### 1. The data arrived incomplete, and nobody flagged it
+### 1. The files are samples, and one was missing its weekends
 
 ![Data completeness](figures/data_completeness.png)
 
-- The session extract stops at **1,048,575 rows**, exactly Excel's row limit. Its row ids go up to 1,247,852, so about **16% of sessions are missing**. Every total in the 2024 analysis is an undercount.
-- The daily watch-time file covers 1 January to 30 April 2018 but has **86 rows for 120 days**. The 2024 conclusion that "viewing hours are declining" compared monthly totals, and those totals depend on how many days each month happens to have in the file. They can't support that claim.
+- The session file has **1,048,575 rows**, exactly Excel's limit, while its row ids go up to 1,247,852. The gaps are spread through the whole file (82% to 85% of every tenth is there). So it was thinned to fit, not cut off at the end: **shares hold, totals are about 16% too low**.
+- The daily file has 86 of 120 days because **every Saturday and Sunday is missing**. Its numbers are exactly the session file's daily sums, so the weekends could be restored, and 4 months became 14.
 
-The loaders in this repo now check for both problems and report them on every run.
+### 2. Cleaning matters: 0.5% of sessions held a quarter of the hours
 
-### 2. Movies bring people in; series keep them
+- **5,415 sessions lasted over 6 hours**, up to 17 days. They hold 25% of all recorded hours. Those are devices left on.
+- **102,447 rows repeat** the same viewer, day, title and length to the second. One title repeats up to 700 times for one viewer in a day. Nearly all are movies with plays of about 90 seconds, which looks like a trailer on a loop.
+- 27% of sessions are under a minute: browsing, not watching.
+
+What is left is 662,660 real sessions. The tables below use them.
+
+### 3. Movies bring people in; series keep them
 
 ![Audience by programme class](figures/audience.png)
 
 | | Movies | Series |
 |---|---|---|
-| Viewers | 11,355 | 3,901 |
-| Hours watched | 103,444 | 255,098 |
-| Hours per viewer | **9.1** | **65.4** |
-| Minutes per session | 12.7 | 27.3 |
+| Viewers | 9,529 | 3,259 |
+| Hours watched | 75,044 | 186,813 |
+| Hours per viewer | **7.9** | **57.3** |
 
-Series are 71% of all viewing hours, but from fewer than a third as many people. Each kind of content needs its own engagement metric: reach for movies, depth for series.
-
-### 3. HD use follows the catalogue
-
-![HD share by class](figures/hd_mix.png)
-
-Overall, 61% of sessions and 75% of hours are SD, which reads like a preference for SD. Splitting by class tells a different story: 68% of movie sessions are HD, but only 13% of series sessions. That pattern points to what is offered in HD, not to taste. It's worth checking against the catalogue before anyone invests in either format.
-
-### 4. Cleaning changes the ranking
+Series are 71% of all viewing hours, from about a third as many people. That share is the same before and after cleaning. The most-watched titles are all series:
 
 ![Top titles](figures/top_titles.png)
 
-Titles were never trimmed, so *The Amazing Spider-Man* appeared twice in the top 10: once at #7 and again, with a trailing space, at #10. Merged, it is **#3**. The extract also dropped the initial capital S from English titles ("The murfs", "100 treets"). These fixes are now explicit and testable (`stc_tv.clean`).
+### 4. HD follows the catalogue, not taste
 
-Sessions also need a definition of "watching". The median session lasted **119 seconds**, a quarter lasted under 52 seconds, and the longest ran **17 days**. The rebuild separates browsing (under 60 s) and implausible sessions (over 6 h) from real viewing, and reports how much of each it set aside.
+![HD share by class](figures/hd_mix.png)
 
-### 5. The 2024 recommender recommended the wrong things
+65% of movie sessions are in HD, but only 12% of series sessions. Every single episode appears in one quality only, and episodes in SD carry 91% of series hours. Viewers of series had no HD to choose.
+
+### 5. Viewing was falling, and the 2024 conclusion was right
+
+![Hours per day by month](figures/monthly_hours.png)
+
+In 2024 I concluded that viewing hours were declining. In the 2026 audit I wrote that the data couldn't support it, because days were missing. With the weekends restored, it can: from January to April 2018, hours per day fell every month, from **697 to 536 (−23%)**, and the weekly trend is clear (p < 0.001). The year before shows large swings too, so this is a decline over four months, not a law.
+
+### 6. The "ratings" are not ratings
+
+The third file has a rating from 1 to 4 for each session. Set beside the session file, row by row, it turns out to be the session length cut into four equal groups:
+
+| Rating | Session length |
+|---|---|
+| 1 | 2 to 52 seconds |
+| 2 | 53 to 119 seconds |
+| 3 | 2 to 22 minutes |
+| 4 | over 22 minutes |
+
+No viewer rated anything. So the 2024 "top rated" list was a list of titles that play for long. It also decided what was a series by searching titles for "Ep", which counted **471,589 episode views as movies**. That's how its top 5 movies were all PAW Patrol episodes.
 
 ![Series classification](figures/classification.png)
 
-- It decided what was a series by searching titles for "Ep". That found 88,585 series rows, while the `program_class` column says 560,174. So about **471,589 episode views were counted as movies**, and the recorded "top 5 movies" were all PAW Patrol episodes. (This assumes the T1 and T3 extracts hold the same rows. They match on row count, date range and first rows.)
-- Its "content-based" model used genre as the only feature. With 16 genres, every title in a genre is equally similar to every other one. That's why *Weeds* returned other comedies in alphabetical order (*Al Bayt Al Kabeer*, *Ana Wa Baba Wa Mama*, *Black-ish*…).
-- Nothing measured whether any recommendation was good.
+### 7. Trending beats clever; both together beat trending
 
-### 6. The 2024 forecast needs redoing
+![Recommenders compared](figures/recommenders.png)
 
-The forecasting notebook was mine, so I audited it hardest:
+Five recommenders were tested on three separate 4-week periods. Each suggests 10 titles, and only titles **new to that viewer** count.
 
-- The model was fitted on the test set, and the cell raised an error.
-- The stationarity test printed data values in place of its statistics.
-- The "training" error compared training actuals with test-period forecasts.
-- ARIMA(12,1,12), with 25 parameters, was fitted to about 68 training days, and a 12-period seasonal cycle was used on daily data, where the natural cycle is 7 days.
+| | Viewers with a hit in 10 | Share of the catalogue it suggests |
+|---|---|---|
+| Same genre (the 2024 idea) | 3% | 8% |
+| Popular all year | 5% | 2% |
+| Item-kNN (viewers with similar taste) | 28% | 36% |
+| Popular in the last 4 weeks | 45% | 2% |
+| **Recent popularity + item-kNN** | **49%** | **30%** |
+
+Against all-year popularity, item-kNN looks like a big win. Against what is trending now, it loses. Added together with equal weights, they do best on average, and suggest a much wider part of the catalogue. In the last of the three periods, trending alone was still ahead (62% against 58%).
+
+For someone who watched *Moana*, item-kNN suggests *Trolls*, *The Boss Baby*, *Surf's Up: WaveMania*, *The Mermaid Princess* and *The BFG*.
+
+### 8. Forecasting: about 10% off a week ahead
+
+Models were tested on 12 separate weeks, then on 6 separate 4-week periods:
+
+| | Average error, 7 days ahead | Average error, 28 days ahead |
+|---|---|---|
+| Same as last week (baseline) | 12.6% | 15.4% |
+| Same as yesterday | 10.8% | 12.2% |
+| Holt-Winters | **10.1%** | 12.5% |
+| SARIMA | 10.3% | **11.9%** |
+
+The models beat "same as last week" by 19% to 26% in hours, but "same as yesterday" is close behind. The 2024 forecast can't be compared: it was fitted on its own test set.
 
 ---
 
@@ -69,25 +103,26 @@ The forecasting notebook was mine, so I audited it hardest:
 
 ```
 src/stc_tv/
-  load.py       read .xlsb/.csv/.parquet, vectorised Excel dates, schema checks, truncation and gap detection
-  clean.py      one set of rules: browsing vs viewing, outliers, explicit title fixes, show-level titles
-  analysis.py   users, sessions, hours, per-user rates and shares for any breakdown
-  forecast.py   rolling-origin backtests; models must beat "same as last week"
-  recommend.py  item-item collaborative filtering vs popularity, scored on a time split
-  audit.py      the findings above, computed from the recorded 2024 outputs
+  load.py       read the extracts whatever their extension says, schema checks, sample and gap detection
+  clean.py      one set of rules: repeats, browsing, sessions left on, explicit title fixes, show-level titles
+  analysis.py   viewers, sessions, hours, per-viewer rates and shares for any breakdown
+  forecast.py   daily hours rebuilt from sessions, rolling-origin backtests against simple baselines
+  recommend.py  genre, popularity, recent popularity, item-kNN and a blend, scored on several time splits
+  report.py     the public aggregates: no viewer-level rows, no title with under 100 viewers
+  audit.py      what the 2024 notebooks reported, and where they went wrong
 ```
 
-**Forecasting.** Missing days are made explicit, interpolated for fitting, and never scored. Each model forecasts 7 days ahead from several cut-off points. It's compared with naive, seasonal-naive (last week repeated) and 4-week-mean baselines, and reported as skill over seasonal-naive. Candidates: damped Holt-Winters with weekly seasonality, and SARIMA(1,0,1)(1,0,1)₇. A separate regression on weekly means tests whether a downward trend is real or noise.
+**Forecasting.** Missing days are filled for fitting and never scored. A separate regression on weekly means tests whether a trend is real or noise.
 
-**Recommendations.** These are built from behaviour, not genre. Each user's interest in a title is log(1 + minutes watched), with series rolled up to show level. Item-item cosine similarity, damped for titles with few shared viewers, is compared against a most-watched baseline. Both are scored on the last 4 weeks, counting only titles the user had **not** watched before (precision@10, recall@10, hit rate and catalogue coverage). The IMDb-style weighted rating from the original notebook is kept for a "top rated" shelf, at show level.
+**Recommendations.** Interest in a title is log(1 + minutes watched), with episodes counted under their show. Item-kNN uses cosine similarity, damped for titles with few shared viewers. The blend's equal weights were fixed in advance, not tuned on the test weeks.
 
-**Reliability.** 17 tests run in CI on Python 3.10 and 3.13 against a synthetic dataset shaped like the real extracts (`tests/synthetic.py`, clearly marked, never used for any reported number). The tests check that totals add up, missing days are never scored, recommendations exclude what a user has seen, and the recommender beats popularity when taste groups exist.
+**Reliability.** 24 tests run in CI on Python 3.10 and 3.13 against a synthetic dataset shaped like the real extracts (`tests/synthetic.py`, never used for any reported number).
 
 ## Run it
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                          # 17 tests
+pytest -q                          # 24 tests
 python -m stc_tv audit             # findings from the recorded 2024 outputs
 python scripts/make_figures.py     # rebuild the charts above
 ```
@@ -98,10 +133,10 @@ With the original extracts in `data/raw/` (see [`data/README.md`](data/README.md
 python -m stc_tv run --sessions data/raw/T1.xlsb --daily data/raw/T2.xlsb --ratings data/raw/T3.xlsb
 ```
 
-This writes cleaned breakdowns, the forecast leaderboard, the trend test and the recommender evaluation to `results/latest/`, and prints every data-quality issue it finds.
+This writes every table and `real_extract.json` to `results/latest/`, and prints every data-quality issue it finds.
 
 ## Credits
 
-The 2024 project was a team effort during the STC internship. The descriptive analysis and the forecasting notebook were mine, and I contributed to the recommendation system. The 2026 audit and rebuild are mine.
+The 2024 project was a team effort during the STC internship. The descriptive analysis and the forecasting notebook were mine, and I contributed to the recommendation system. The 2026 audit, rebuild and rerun are mine.
 
 Tools: Python, pandas, NumPy, SciPy, scikit-learn, statsmodels, Matplotlib, pytest, GitHub Actions.

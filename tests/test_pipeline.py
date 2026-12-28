@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from stc_tv import analysis, audit, clean, forecast, recommend
-from stc_tv.load import EXCEL_MAX_DATA_ROWS, _truncation_notes, excel_serial_to_datetime, load_daily, load_ratings, load_sessions
+from stc_tv import analysis, audit, clean, forecast, recommend, report
+from stc_tv.load import EXCEL_MAX_DATA_ROWS, _truncation_notes, excel_serial_to_datetime, load_daily, load_ratings, load_sessions, read_table
 
 import synthetic
 
@@ -24,6 +24,55 @@ def test_truncation_is_reported():
     notes = _truncation_notes(EXCEL_MAX_DATA_ROWS, pd.Series([1, 1_247_852]))
     assert any("row limit" in n for n in notes)
     assert any("16%" in n for n in notes)
+
+
+def test_thinned_sample_is_told_apart_from_a_cut_off_file():
+    ids = pd.Series(np.arange(1, 100_001))
+    thinned = ids[ids % 6 != 0]
+    cut = pd.concat([ids[:50_000], pd.Series([100_000])])
+    assert any("thinned sample" in n for n in _truncation_notes(len(thinned), pd.concat([thinned, pd.Series([100_001])])))
+    assert not any("thinned sample" in n for n in _truncation_notes(len(cut), cut))
+
+
+def test_xlsx_named_xlsb_still_loads(tmp_path):
+    path = tmp_path / "T2.xlsb"
+    with path.open("wb") as fh:
+        synthetic.daily().to_excel(fh, index=False, engine="openpyxl")
+    assert len(load_daily(read_table(path)).data) == 100
+
+
+def test_weekday_only_file_is_named():
+    full = synthetic.daily(missing=0)
+    weekdays = full[full["date_"].dt.day_of_week < 5]
+    assert any("weekday-only" in n for n in load_daily(weekdays).notes)
+
+
+def test_repeated_events_count_once(sessions):
+    doubled = pd.concat([sessions, sessions.head(50)], ignore_index=True)
+    a, b = clean.split_sessions(sessions), clean.split_sessions(doubled)
+    assert len(b["repeats"]) == len(a["repeats"]) + 50
+    assert len(b["watched"]) == len(a["watched"])
+
+
+def test_daily_from_sessions_adds_up(sessions):
+    daily = forecast.daily_from_sessions(sessions)
+    assert daily["hours"].sum() == pytest.approx(sessions["duration_seconds"].sum() / 3600)
+
+
+def test_rating_made_from_length_is_spotted(sessions):
+    fake = pd.DataFrame({"user_id": sessions["user_id"], "date": sessions["date"],
+                         "rating": pd.qcut(sessions["duration_seconds"], 4, labels=False) + 1})
+    r = recommend.rating_duration_ranges(sessions, fake)
+    assert (r["min"].to_numpy()[1:] > r["max"].to_numpy()[:-1]).all()
+    assert recommend.rating_duration_ranges(sessions.head(10), fake) is None
+
+
+def test_public_report_hides_small_groups():
+    s, r = load_sessions(synthetic.sessions(n_days=200)), load_ratings(synthetic.ratings())
+    d = load_daily(synthetic.daily())
+    out = report.build(s, d, r)
+    assert all(t["users"] >= report.MIN_VIEWERS for t in out["top_titles"])
+    assert "user_id" not in str(out)
 
 
 def test_titles_are_trimmed(sessions):

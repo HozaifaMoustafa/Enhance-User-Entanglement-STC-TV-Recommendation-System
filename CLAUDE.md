@@ -3,7 +3,8 @@
 Read `README.md` first. This repo is a portfolio case study rebuilt in 2026 from Hozaifa's 2024 STC internship notebooks (kept unchanged in `archive/2024-internship/`).
 
 ## Rules
-- The raw STC data is gone and is company data: never commit it, never invent numbers. Reported figures come only from `results/recorded_2024.json` (copied from the saved notebook outputs, with cell references) or from a real run on the extracts.
+- The raw STC extracts are company data: never commit them or any viewer-level row, never invent numbers. Hozaifa keeps them in a separate private place; ask for access. Reported figures come only from `results/real_extract.json` (aggregates of a real run, built by `report.py`) or `results/recorded_2024.json` (the saved 2024 notebook outputs).
+- After a new run, copy `results/latest/real_extract.json` to `results/`, then update README and the portfolio.
 - `tests/synthetic.py` is synthetic and must never feed a reported number.
 - Before pushing: `pip install -e ".[dev]" && pytest -q && python scripts/make_figures.py`.
 - Charts use the Desert Night palette: background `#13162e`, one accent `#4f86e0`, muted context `#353a68`, direct labels on every bar.

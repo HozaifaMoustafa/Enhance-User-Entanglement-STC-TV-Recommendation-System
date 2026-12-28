@@ -1,0 +1,698 @@
+{
+  "_about": "Aggregates from a run on the original extracts (python -m stc_tv run). No viewer-level data. Titles with fewer than 100 viewers are left out.",
+  "data_notes": {
+    "sessions": [
+      "Row count is exactly 1,048,575, Excel's row limit: rows were left out to fit.",
+      "Source row ids go up to 1,247,852 but 1,048,575 rows loaded: about 16% of rows are missing.",
+      "The gaps are spread through the whole file (82% to 85% of each tenth is there): a thinned sample, not a cut-off end. Shares hold; totals are too low.",
+      "14,038 sessions have no program description."
+    ],
+    "daily": [
+      "34 of 120 calendar days are missing; monthly totals are not comparable.",
+      "The missing days are exactly the Saturdays and Sundays: this is a weekday-only file."
+    ],
+    "ratings": [
+      "Row count is exactly 1,048,575, Excel's row limit: rows were left out to fit."
+    ]
+  },
+  "viewers": 11578,
+  "t2_equals_t1_daily_sum": true,
+  "cleaning": {
+    "sessions": 1048575,
+    "watched_sessions": 662660,
+    "browsing_share": 0.26517225758767854,
+    "repeat_sessions": 102447,
+    "outlier_sessions": 5415,
+    "outlier_hours": 91286.2525,
+    "outlier_hours_share": 0.25460411763288876
+  },
+  "by_class_raw": [
+    {
+      "program_class": "MOVIE",
+      "users": 11355,
+      "sessions": 488401,
+      "hours": 103444.1456,
+      "hours_per_user": 9.11,
+      "sessions_per_user": 43.012,
+      "minutes_per_session": 12.7081,
+      "hours_share": 0.2885
+    },
+    {
+      "program_class": "SERIES/EPISODES",
+      "users": 3901,
+      "sessions": 560174,
+      "hours": 255097.7875,
+      "hours_per_user": 65.3929,
+      "sessions_per_user": 143.5975,
+      "minutes_per_session": 27.3234,
+      "hours_share": 0.7115
+    }
+  ],
+  "by_class": [
+    {
+      "program_class": "MOVIE",
+      "users": 9529,
+      "sessions": 212204,
+      "hours": 75044.1478,
+      "hours_per_user": 7.8753,
+      "sessions_per_user": 22.2693,
+      "minutes_per_session": 21.2185,
+      "hours_share": 0.2866
+    },
+    {
+      "program_class": "SERIES/EPISODES",
+      "users": 3259,
+      "sessions": 450456,
+      "hours": 186813.1567,
+      "hours_per_user": 57.3222,
+      "sessions_per_user": 138.2191,
+      "minutes_per_session": 24.8832,
+      "hours_share": 0.7134
+    }
+  ],
+  "hd_mix": [
+    {
+      "program_class": "MOVIE",
+      "hd": 0,
+      "users": 4878,
+      "sessions": 73710,
+      "hours": 27955.2453,
+      "hours_per_user": 5.7309,
+      "sessions_per_user": 15.1107,
+      "minutes_per_session": 22.7556,
+      "hours_share": 0.1068,
+      "sessions_share_in_class": 0.3474,
+      "hours_share_in_class": 0.3725
+    },
+    {
+      "program_class": "MOVIE",
+      "hd": 1,
+      "users": 9072,
+      "sessions": 138494,
+      "hours": 47088.9025,
+      "hours_per_user": 5.1906,
+      "sessions_per_user": 15.2661,
+      "minutes_per_session": 20.4004,
+      "hours_share": 0.1798,
+      "sessions_share_in_class": 0.6526,
+      "hours_share_in_class": 0.6275
+    },
+    {
+      "program_class": "SERIES/EPISODES",
+      "hd": 0,
+      "users": 2955,
+      "sessions": 395926,
+      "hours": 169640.5725,
+      "hours_per_user": 57.408,
+      "sessions_per_user": 133.9851,
+      "minutes_per_session": 25.7079,
+      "hours_share": 0.6478,
+      "sessions_share_in_class": 0.8789,
+      "hours_share_in_class": 0.9081
+    },
+    {
+      "program_class": "SERIES/EPISODES",
+      "hd": 1,
+      "users": 1794,
+      "sessions": 54530,
+      "hours": 17172.5842,
+      "hours_per_user": 9.5722,
+      "sessions_per_user": 30.3958,
+      "minutes_per_session": 18.8952,
+      "hours_share": 0.0656,
+      "sessions_share_in_class": 0.1211,
+      "hours_share_in_class": 0.0919
+    }
+  ],
+  "series_hd": {
+    "hours_share_of_episodes_never_seen_in_hd": 0.9080761522738575,
+    "hd_hours_share_where_the_episode_exists_in_hd": 1.0
+  },
+  "top_titles": [
+    {
+      "title": "Friends",
+      "program_class": "SERIES/EPISODES",
+      "users": 522,
+      "sessions": 27569,
+      "hours": 10951.8731,
+      "hours_per_user": 20.9806,
+      "sessions_per_user": 52.8142,
+      "minutes_per_session": 23.8352,
+      "hours_share": 0.0418
+    },
+    {
+      "title": "The Walking Dead",
+      "program_class": "SERIES/EPISODES",
+      "users": 559,
+      "sessions": 18139,
+      "hours": 10421.4117,
+      "hours_per_user": 18.643,
+      "sessions_per_user": 32.449,
+      "minutes_per_session": 34.4718,
+      "hours_share": 0.0398
+    },
+    {
+      "title": "PAW Patrol",
+      "program_class": "SERIES/EPISODES",
+      "users": 425,
+      "sessions": 23400,
+      "hours": 8299.35,
+      "hours_per_user": 19.5279,
+      "sessions_per_user": 55.0588,
+      "minutes_per_session": 21.2804,
+      "hours_share": 0.0317
+    },
+    {
+      "title": "House",
+      "program_class": "SERIES/EPISODES",
+      "users": 156,
+      "sessions": 7235,
+      "hours": 5388.4131,
+      "hours_per_user": 34.5411,
+      "sessions_per_user": 46.3782,
+      "minutes_per_session": 44.6862,
+      "hours_share": 0.0206
+    },
+    {
+      "title": "Blaze And The Monster Machines",
+      "program_class": "SERIES/EPISODES",
+      "users": 355,
+      "sessions": 16227,
+      "hours": 5321.3231,
+      "hours_per_user": 14.9896,
+      "sessions_per_user": 45.7099,
+      "minutes_per_session": 19.6758,
+      "hours_share": 0.0203
+    },
+    {
+      "title": "Teen Wolf",
+      "program_class": "SERIES/EPISODES",
+      "users": 352,
+      "sessions": 8010,
+      "hours": 4491.4033,
+      "hours_per_user": 12.7597,
+      "sessions_per_user": 22.7557,
+      "minutes_per_session": 33.6435,
+      "hours_share": 0.0172
+    },
+    {
+      "title": "SpongeBob SquarePants",
+      "program_class": "SERIES/EPISODES",
+      "users": 434,
+      "sessions": 12234,
+      "hours": 4091.2461,
+      "hours_per_user": 9.4268,
+      "sessions_per_user": 28.1889,
+      "minutes_per_session": 20.065,
+      "hours_share": 0.0156
+    },
+    {
+      "title": "Dora the Explorer",
+      "program_class": "SERIES/EPISODES",
+      "users": 471,
+      "sessions": 11214,
+      "hours": 3845.75,
+      "hours_per_user": 8.1651,
+      "sessions_per_user": 23.8089,
+      "minutes_per_session": 20.5765,
+      "hours_share": 0.0147
+    },
+    {
+      "title": "Vikings",
+      "program_class": "SERIES/EPISODES",
+      "users": 517,
+      "sessions": 6263,
+      "hours": 3767.5692,
+      "hours_per_user": 7.2874,
+      "sessions_per_user": 12.1141,
+      "minutes_per_session": 36.0936,
+      "hours_share": 0.0144
+    },
+    {
+      "title": "24",
+      "program_class": "SERIES/EPISODES",
+      "users": 158,
+      "sessions": 4763,
+      "hours": 3344.9728,
+      "hours_per_user": 21.1707,
+      "sessions_per_user": 30.1456,
+      "minutes_per_session": 42.137,
+      "hours_share": 0.0128
+    },
+    {
+      "title": "Dexter",
+      "program_class": "SERIES/EPISODES",
+      "users": 252,
+      "sessions": 4329,
+      "hours": 3244.7694,
+      "hours_per_user": 12.8761,
+      "sessions_per_user": 17.1786,
+      "minutes_per_session": 44.9725,
+      "hours_share": 0.0124
+    },
+    {
+      "title": "Blindspot",
+      "program_class": "SERIES/EPISODES",
+      "users": 374,
+      "sessions": 4560,
+      "hours": 3024.7889,
+      "hours_per_user": 8.0877,
+      "sessions_per_user": 12.1925,
+      "minutes_per_session": 39.7999,
+      "hours_share": 0.0116
+    },
+    {
+      "title": "My Little Pony: Friendship Is Magic (T)",
+      "program_class": "SERIES/EPISODES",
+      "users": 309,
+      "sessions": 8359,
+      "hours": 2879.5314,
+      "hours_per_user": 9.3189,
+      "sessions_per_user": 27.0518,
+      "minutes_per_session": 20.669,
+      "hours_share": 0.011
+    },
+    {
+      "title": "Shimmer and Shine",
+      "program_class": "SERIES/EPISODES",
+      "users": 421,
+      "sessions": 8145,
+      "hours": 2695.7475,
+      "hours_per_user": 6.4032,
+      "sessions_per_user": 19.3468,
+      "minutes_per_session": 19.8582,
+      "hours_share": 0.0103
+    },
+    {
+      "title": "Littlest Pet Shop",
+      "program_class": "SERIES/EPISODES",
+      "users": 277,
+      "sessions": 8227,
+      "hours": 2680.5069,
+      "hours_per_user": 9.6769,
+      "sessions_per_user": 29.7004,
+      "minutes_per_session": 19.5491,
+      "hours_share": 0.0102
+    }
+  ],
+  "monthly": [
+    {
+      "month": "2017-03",
+      "users": 2726,
+      "hours": 16760.4,
+      "days_observed": 17,
+      "hours_per_day": 985.9
+    },
+    {
+      "month": "2017-04",
+      "users": 3350,
+      "hours": 26374.0,
+      "days_observed": 30,
+      "hours_per_day": 879.1
+    },
+    {
+      "month": "2017-05",
+      "users": 2902,
+      "hours": 23636.3,
+      "days_observed": 31,
+      "hours_per_day": 762.5
+    },
+    {
+      "month": "2017-06",
+      "users": 2585,
+      "hours": 11947.8,
+      "days_observed": 30,
+      "hours_per_day": 398.3
+    },
+    {
+      "month": "2017-07",
+      "users": 3023,
+      "hours": 18858.4,
+      "days_observed": 31,
+      "hours_per_day": 608.3
+    },
+    {
+      "month": "2017-08",
+      "users": 2740,
+      "hours": 15725.6,
+      "days_observed": 30,
+      "hours_per_day": 524.2
+    },
+    {
+      "month": "2017-09",
+      "users": 2561,
+      "hours": 13414.4,
+      "days_observed": 30,
+      "hours_per_day": 447.1
+    },
+    {
+      "month": "2017-10",
+      "users": 2412,
+      "hours": 14187.2,
+      "days_observed": 31,
+      "hours_per_day": 457.7
+    },
+    {
+      "month": "2017-11",
+      "users": 2402,
+      "hours": 24373.7,
+      "days_observed": 30,
+      "hours_per_day": 812.5
+    },
+    {
+      "month": "2017-12",
+      "users": 2296,
+      "hours": 23550.1,
+      "days_observed": 31,
+      "hours_per_day": 759.7
+    },
+    {
+      "month": "2018-01",
+      "users": 2388,
+      "hours": 21599.9,
+      "days_observed": 31,
+      "hours_per_day": 696.8
+    },
+    {
+      "month": "2018-02",
+      "users": 2052,
+      "hours": 17522.3,
+      "days_observed": 28,
+      "hours_per_day": 625.8
+    },
+    {
+      "month": "2018-03",
+      "users": 2196,
+      "hours": 17812.7,
+      "days_observed": 31,
+      "hours_per_day": 574.6
+    },
+    {
+      "month": "2018-04",
+      "users": 2150,
+      "hours": 16094.6,
+      "days_observed": 30,
+      "hours_per_day": 536.5
+    }
+  ],
+  "trend_2018": {
+    "weeks": 18,
+    "slope_hours_per_week": -12.829735613543663,
+    "p_value": 2.2694103220421112e-05,
+    "r_squared": 0.684583610979537
+  },
+  "forecast": {
+    "7_days": {
+      "folds": 12,
+      "leaderboard": [
+        {
+          "model": "holt_winters",
+          "mae": 57.1504,
+          "mape": 10.145,
+          "bias": 15.2997,
+          "skill_vs_seasonal_naive": 0.1871
+        },
+        {
+          "model": "sarima_101_101_7",
+          "mae": 57.1838,
+          "mape": 10.3057,
+          "bias": 26.2592,
+          "skill_vs_seasonal_naive": 0.1866
+        },
+        {
+          "model": "naive",
+          "mae": 61.4636,
+          "mape": 10.8228,
+          "bias": 9.6084,
+          "skill_vs_seasonal_naive": 0.1257
+        },
+        {
+          "model": "mean_4_weeks",
+          "mae": 65.4132,
+          "mape": 12.0584,
+          "bias": 39.3241,
+          "skill_vs_seasonal_naive": 0.0695
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 70.3009,
+          "mape": 12.5706,
+          "bias": 19.0711,
+          "skill_vs_seasonal_naive": 0.0
+        }
+      ]
+    },
+    "28_days": {
+      "folds": 6,
+      "leaderboard": [
+        {
+          "model": "sarima_101_101_7",
+          "mae": 71.8631,
+          "mape": 11.8741,
+          "bias": 31.8619,
+          "skill_vs_seasonal_naive": 0.2552
+        },
+        {
+          "model": "naive",
+          "mae": 75.2521,
+          "mape": 12.2108,
+          "bias": 20.138,
+          "skill_vs_seasonal_naive": 0.2201
+        },
+        {
+          "model": "holt_winters",
+          "mae": 76.3096,
+          "mape": 12.5043,
+          "bias": 33.7009,
+          "skill_vs_seasonal_naive": 0.2092
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 96.4921,
+          "mape": 15.3842,
+          "bias": 29.8867,
+          "skill_vs_seasonal_naive": 0.0
+        },
+        {
+          "model": "mean_4_weeks",
+          "mae": 120.1088,
+          "mape": 17.5112,
+          "bias": 8.3664,
+          "skill_vs_seasonal_naive": -0.2448
+        }
+      ]
+    }
+  },
+  "recommender_windows": [
+    {
+      "model": "genre",
+      "users_evaluated": 1608,
+      "precision@10": 0.0024,
+      "recall@10": 0.0041,
+      "hit_rate@10": 0.0218,
+      "catalogue_coverage": 0.0799,
+      "test_end": "2018-04-30"
+    },
+    {
+      "model": "popularity",
+      "users_evaluated": 1608,
+      "precision@10": 0.0061,
+      "recall@10": 0.0185,
+      "hit_rate@10": 0.056,
+      "catalogue_coverage": 0.0226,
+      "test_end": "2018-04-30"
+    },
+    {
+      "model": "popularity_recent",
+      "users_evaluated": 1608,
+      "precision@10": 0.1028,
+      "recall@10": 0.4345,
+      "hit_rate@10": 0.6206,
+      "catalogue_coverage": 0.0173,
+      "test_end": "2018-04-30"
+    },
+    {
+      "model": "item_knn",
+      "users_evaluated": 1608,
+      "precision@10": 0.042,
+      "recall@10": 0.1617,
+      "hit_rate@10": 0.3197,
+      "catalogue_coverage": 0.351,
+      "test_end": "2018-04-30"
+    },
+    {
+      "model": "blend",
+      "users_evaluated": 1608,
+      "precision@10": 0.0912,
+      "recall@10": 0.3768,
+      "hit_rate@10": 0.5852,
+      "catalogue_coverage": 0.2932,
+      "test_end": "2018-04-30"
+    },
+    {
+      "model": "genre",
+      "users_evaluated": 1648,
+      "precision@10": 0.0036,
+      "recall@10": 0.0089,
+      "hit_rate@10": 0.0346,
+      "catalogue_coverage": 0.0761,
+      "test_end": "2018-04-02"
+    },
+    {
+      "model": "popularity",
+      "users_evaluated": 1648,
+      "precision@10": 0.0043,
+      "recall@10": 0.0137,
+      "hit_rate@10": 0.0394,
+      "catalogue_coverage": 0.0239,
+      "test_end": "2018-04-02"
+    },
+    {
+      "model": "popularity_recent",
+      "users_evaluated": 1648,
+      "precision@10": 0.0401,
+      "recall@10": 0.1448,
+      "hit_rate@10": 0.3113,
+      "catalogue_coverage": 0.0166,
+      "test_end": "2018-04-02"
+    },
+    {
+      "model": "item_knn",
+      "users_evaluated": 1648,
+      "precision@10": 0.0292,
+      "recall@10": 0.098,
+      "hit_rate@10": 0.2191,
+      "catalogue_coverage": 0.3603,
+      "test_end": "2018-04-02"
+    },
+    {
+      "model": "blend",
+      "users_evaluated": 1648,
+      "precision@10": 0.0535,
+      "recall@10": 0.1959,
+      "hit_rate@10": 0.3859,
+      "catalogue_coverage": 0.294,
+      "test_end": "2018-04-02"
+    },
+    {
+      "model": "genre",
+      "users_evaluated": 1369,
+      "precision@10": 0.0034,
+      "recall@10": 0.012,
+      "hit_rate@10": 0.0329,
+      "catalogue_coverage": 0.0772,
+      "test_end": "2018-03-05"
+    },
+    {
+      "model": "popularity",
+      "users_evaluated": 1369,
+      "precision@10": 0.0072,
+      "recall@10": 0.0281,
+      "hit_rate@10": 0.0687,
+      "catalogue_coverage": 0.0243,
+      "test_end": "2018-03-05"
+    },
+    {
+      "model": "popularity_recent",
+      "users_evaluated": 1369,
+      "precision@10": 0.0558,
+      "recall@10": 0.2799,
+      "hit_rate@10": 0.4273,
+      "catalogue_coverage": 0.018,
+      "test_end": "2018-03-05"
+    },
+    {
+      "model": "item_knn",
+      "users_evaluated": 1369,
+      "precision@10": 0.0443,
+      "recall@10": 0.1547,
+      "hit_rate@10": 0.309,
+      "catalogue_coverage": 0.3541,
+      "test_end": "2018-03-05"
+    },
+    {
+      "model": "blend",
+      "users_evaluated": 1369,
+      "precision@10": 0.0697,
+      "recall@10": 0.3201,
+      "hit_rate@10": 0.4938,
+      "catalogue_coverage": 0.3024,
+      "test_end": "2018-03-05"
+    }
+  ],
+  "recommender_mean": [
+    {
+      "model": "blend",
+      "users_evaluated": 1541.6667,
+      "precision@10": 0.0715,
+      "recall@10": 0.2976,
+      "hit_rate@10": 0.4883,
+      "catalogue_coverage": 0.2966
+    },
+    {
+      "model": "genre",
+      "users_evaluated": 1541.6667,
+      "precision@10": 0.0031,
+      "recall@10": 0.0084,
+      "hit_rate@10": 0.0297,
+      "catalogue_coverage": 0.0777
+    },
+    {
+      "model": "item_knn",
+      "users_evaluated": 1541.6667,
+      "precision@10": 0.0385,
+      "recall@10": 0.1382,
+      "hit_rate@10": 0.2826,
+      "catalogue_coverage": 0.3551
+    },
+    {
+      "model": "popularity",
+      "users_evaluated": 1541.6667,
+      "precision@10": 0.0059,
+      "recall@10": 0.0201,
+      "hit_rate@10": 0.0547,
+      "catalogue_coverage": 0.0236
+    },
+    {
+      "model": "popularity_recent",
+      "users_evaluated": 1541.6667,
+      "precision@10": 0.0662,
+      "recall@10": 0.2864,
+      "hit_rate@10": 0.4531,
+      "catalogue_coverage": 0.0173
+    }
+  ],
+  "watched_moana_watch_next": [
+    "Trolls",
+    "The Boss Baby",
+    "Surf's Up : WaveMania",
+    "The Mermaid Princess",
+    "The BFG"
+  ],
+  "rating_is_session_length": [
+    {
+      "rating": 1,
+      "min": 2,
+      "max": 52,
+      "size": 264293
+    },
+    {
+      "rating": 2,
+      "min": 53,
+      "max": 119,
+      "size": 260664
+    },
+    {
+      "rating": 3,
+      "min": 120,
+      "max": 1328,
+      "size": 261505
+    },
+    {
+      "rating": 4,
+      "min": 1329,
+      "max": 1461329,
+      "size": 262113
+    }
+  ]
+}

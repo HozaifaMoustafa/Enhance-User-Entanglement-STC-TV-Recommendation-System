@@ -1,7 +1,8 @@
 """Findings derived from the recorded 2024 outputs (results/recorded_2024.json).
 
 Only arithmetic on recorded numbers happens here: shares, ratios and differences.
-No raw data is needed, and nothing is estimated.
+No raw data is needed, and nothing is estimated. The recorded numbers were checked against the
+original extracts in December 2026 and match.
 """
 
 from __future__ import annotations

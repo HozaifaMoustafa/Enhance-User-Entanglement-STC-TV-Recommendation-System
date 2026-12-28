@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stc-tv"
-version = "2.0.0"
+version = "2.1.0"
 description = "STC TV viewing analytics: data audit, forecasting with baselines, and an evaluated recommender."
 requires-python = ">=3.10"
 dependencies = [
@@ -14,12 +14,12 @@ dependencies = [
   "scikit-learn>=1.4",
   "statsmodels>=0.14",
   "matplotlib>=3.8",
-  "pyxlsb>=1.0.10",
+  "python-calamine>=0.2",
   "pyarrow>=14",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "openpyxl>=3.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
