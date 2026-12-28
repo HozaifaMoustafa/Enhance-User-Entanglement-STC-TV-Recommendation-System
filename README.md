@@ -4,6 +4,8 @@ A data-analytics case study from my internship at **STC** (Saudi Telecom Company
 
 The 2024 internship notebooks are kept unchanged in [`archive/2024-internship/`](archive/2024-internship/). In 2026 I rebuilt the project. I audited the original work and fixed what was wrong, then replaced the notebooks with a tested Python package: proper forecasting baselines and a recommender that is actually evaluated.
 
+**[Open the interactive dashboard](https://hozaifamoustafa.vercel.app/work/stc-tv/dashboard)**: filter 14 months of viewing by type, month and genre.
+
 **The STC extracts are company data and are not in this repository.** In December 2026 I found the original files again and ran the rebuilt code on them. Every number below comes from that run, saved as aggregates in [`results/real_extract.json`](results/real_extract.json), or from the 2024 notebook outputs in [`results/recorded_2024.json`](results/recorded_2024.json). The recorded 2024 numbers match the original files, so the notebooks were copied correctly. Several of my own 2026 conclusions did not survive, and they are corrected here.
 
 ---
@@ -108,6 +110,7 @@ src/stc_tv/
   analysis.py   viewers, sessions, hours, per-viewer rates and shares for any breakdown
   forecast.py   daily hours rebuilt from sessions, rolling-origin backtests against simple baselines
   recommend.py  genre, popularity, recent popularity, item-kNN and a blend, scored on several time splits
+  dashboard.py  the numbers behind the interactive dashboard, same privacy rules
   report.py     the public aggregates: no viewer-level rows, no title with under 100 viewers
   audit.py      what the 2024 notebooks reported, and where they went wrong
 ```
@@ -116,13 +119,13 @@ src/stc_tv/
 
 **Recommendations.** Interest in a title is log(1 + minutes watched), with episodes counted under their show. Item-kNN uses cosine similarity, damped for titles with few shared viewers. The blend's equal weights were fixed in advance, not tuned on the test weeks.
 
-**Reliability.** 24 tests run in CI on Python 3.10 and 3.13 against a synthetic dataset shaped like the real extracts (`tests/synthetic.py`, never used for any reported number).
+**Reliability.** 25 tests run in CI on Python 3.10 and 3.13 against a synthetic dataset shaped like the real extracts (`tests/synthetic.py`, never used for any reported number).
 
 ## Run it
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                          # 24 tests
+pytest -q                          # 25 tests
 python -m stc_tv audit             # findings from the recorded 2024 outputs
 python scripts/make_figures.py     # rebuild the charts above
 ```
@@ -133,7 +136,7 @@ With the original extracts in `data/raw/` (see [`data/README.md`](data/README.md
 python -m stc_tv run --sessions data/raw/T1.xlsb --daily data/raw/T2.xlsb --ratings data/raw/T3.xlsb
 ```
 
-This writes every table and `real_extract.json` to `results/latest/`, and prints every data-quality issue it finds.
+This writes every table, `real_extract.json` and `dashboard.json` to `results/latest/`, and prints every data-quality issue it finds.
 
 ## Credits
 

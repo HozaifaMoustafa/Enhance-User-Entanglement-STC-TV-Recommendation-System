@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from stc_tv import analysis, audit, clean, forecast, recommend, report
+from stc_tv import analysis, audit, clean, dashboard, forecast, recommend, report
 from stc_tv.load import EXCEL_MAX_DATA_ROWS, _truncation_notes, excel_serial_to_datetime, load_daily, load_ratings, load_sessions, read_table
 
 import synthetic
@@ -73,6 +73,20 @@ def test_public_report_hides_small_groups():
     out = report.build(s, d, r)
     assert all(t["users"] >= report.MIN_VIEWERS for t in out["top_titles"])
     assert "user_id" not in str(out)
+
+
+def test_dashboard_adds_up_and_hides_small_groups(monkeypatch):
+    raw = load_sessions(synthetic.sessions(n_days=200)).data
+    monkeypatch.setattr(dashboard, "MIN_VIEWERS", 20)
+    out = dashboard.build(raw)
+    watched = clean.split_sessions(raw)["watched"]
+    assert sum(v or 0 for c in out["daily"].values() for v in c) == pytest.approx(watched["duration_seconds"].sum() / 3600, rel=1e-3)
+    assert out["viewers"]["all"][0][-1] == watched["user_id"].nunique()
+    assert sum(sum(m) for c in out["lengths"].values() for m in c) == len(watched)
+    assert all(t["v"] >= 20 for t in out["titles"])
+    assert "user_id" not in str(out)
+    monkeypatch.setattr(dashboard, "MIN_CELL", 10**6)
+    assert all(v is None for t in dashboard.build(raw)["titles"] for v in t["m"])
 
 
 def test_titles_are_trimmed(sessions):

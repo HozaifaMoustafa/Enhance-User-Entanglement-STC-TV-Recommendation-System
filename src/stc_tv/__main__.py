@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import analysis, audit, clean, forecast, recommend, report
+from . import analysis, audit, clean, dashboard, forecast, recommend, report
 from .load import load_daily, load_ratings, load_sessions
 
 
@@ -54,6 +54,10 @@ def run(args: argparse.Namespace) -> None:
 
     if len(kept) == 3:
         (out / "real_extract.json").write_text(json.dumps(report.build(**kept), indent=2, default=str))
+
+    if "sessions" in kept:
+        public = dashboard.build(kept["sessions"].data)
+        (out / "dashboard.json").write_text(json.dumps(public, ensure_ascii=False, separators=(",", ":")))
 
     (out / "data_notes.json").write_text(json.dumps(notes, indent=2))
     for name, items in notes.items():

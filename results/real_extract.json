@@ -506,7 +506,7 @@
       "model": "popularity_recent",
       "users_evaluated": 1608,
       "precision@10": 0.1028,
-      "recall@10": 0.4345,
+      "recall@10": 0.4346,
       "hit_rate@10": 0.6206,
       "catalogue_coverage": 0.0173,
       "test_end": "2018-04-30"
@@ -595,9 +595,9 @@
     {
       "model": "popularity_recent",
       "users_evaluated": 1369,
-      "precision@10": 0.0558,
-      "recall@10": 0.2799,
-      "hit_rate@10": 0.4273,
+      "precision@10": 0.0557,
+      "recall@10": 0.2798,
+      "hit_rate@10": 0.4266,
       "catalogue_coverage": 0.018,
       "test_end": "2018-03-05"
     },
@@ -658,7 +658,7 @@
       "users_evaluated": 1541.6667,
       "precision@10": 0.0662,
       "recall@10": 0.2864,
-      "hit_rate@10": 0.4531,
+      "hit_rate@10": 0.4528,
       "catalogue_coverage": 0.0173
     }
   ],
